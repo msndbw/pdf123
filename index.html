@@ -1,0 +1,861 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>مِلَفشير — PDF Share</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link href="https://fonts.googleapis.com/css2?family=Tajawal:wght@300;400;500;700;800&family=JetBrains+Mono:wght@400;700&display=swap" rel="stylesheet" />
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+    :root {
+      --bg: #0a0f1e;
+      --surface: #111827;
+      --surface2: #1a2235;
+      --border: #1e2d45;
+      --accent: #3ecf8e;
+      --accent2: #5eead4;
+      --blue: #3b82f6;
+      --success: #10b981;
+      --danger: #ef4444;
+      --text: #e2e8f0;
+      --muted: #64748b;
+      --white: #f8fafc;
+    }
+    html { scroll-behavior: smooth; }
+    body {
+      font-family: 'Tajawal', sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      min-height: 100vh;
+      overflow-x: hidden;
+    }
+    body::before {
+      content: '';
+      position: fixed; inset: 0;
+      background:
+        radial-gradient(ellipse 80% 50% at 15% 10%, rgba(62,207,142,0.07) 0%, transparent 60%),
+        radial-gradient(ellipse 60% 40% at 85% 85%, rgba(59,130,246,0.05) 0%, transparent 50%);
+      pointer-events: none; z-index: 0;
+    }
+    body::after {
+      content: '';
+      position: fixed; inset: 0;
+      background-image:
+        linear-gradient(rgba(62,207,142,0.025) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(62,207,142,0.025) 1px, transparent 1px);
+      background-size: 40px 40px;
+      pointer-events: none; z-index: 0;
+    }
+
+    /* HEADER */
+    header {
+      position: relative; z-index: 10;
+      padding: 1.25rem 2rem;
+      display: flex; align-items: center; justify-content: space-between;
+      border-bottom: 1px solid var(--border);
+      backdrop-filter: blur(12px);
+      background: rgba(10,15,30,0.85);
+    }
+    .logo { display: flex; align-items: center; gap: 0.75rem; }
+    .logo-mark {
+      width: 38px; height: 38px;
+      background: linear-gradient(135deg, var(--accent), #06b6d4);
+      border-radius: 10px;
+      display: flex; align-items: center; justify-content: center;
+      font-size: 1.1rem;
+      box-shadow: 0 0 18px rgba(62,207,142,0.35);
+    }
+    .logo-name {
+      font-size: 1.25rem; font-weight: 800;
+      background: linear-gradient(135deg, var(--accent), var(--accent2));
+      -webkit-background-clip: text; -webkit-text-fill-color: transparent; background-clip: text;
+    }
+    .status-pill {
+      display: flex; align-items: center; gap: 0.4rem;
+      background: var(--surface2); border: 1px solid var(--border);
+      border-radius: 999px; padding: 0.3rem 0.85rem;
+      font-family: 'JetBrains Mono', monospace; font-size: 0.65rem; color: var(--muted);
+    }
+    .dot { width: 7px; height: 7px; border-radius: 50%; background: var(--muted); transition: all 0.3s; }
+    .dot.on { background: var(--accent); box-shadow: 0 0 8px var(--accent); animation: blink 2s infinite; }
+    @keyframes blink { 0%,100%{opacity:1} 50%{opacity:0.4} }
+
+    /* MAIN */
+    main { position: relative; z-index: 1; max-width: 760px; margin: 0 auto; padding: 3.5rem 1.5rem 5rem; }
+
+    /* HERO */
+    .hero { text-align: center; margin-bottom: 3rem; animation: up 0.6s ease both; }
+    @keyframes up { from{opacity:0;transform:translateY(20px)} to{opacity:1;transform:translateY(0)} }
+    .hero-badge {
+      display: inline-flex; align-items: center; gap: 0.5rem;
+      background: rgba(62,207,142,0.08); border: 1px solid rgba(62,207,142,0.2);
+      border-radius: 999px; padding: 0.35rem 1rem;
+      font-size: 0.75rem; color: var(--accent);
+      margin-bottom: 1.25rem; font-family: 'JetBrains Mono', monospace;
+    }
+    h1 { font-size: clamp(1.9rem,6vw,3.2rem); font-weight: 800; line-height: 1.15; margin-bottom: 0.9rem; }
+    h1 .g { background: linear-gradient(135deg, var(--accent), var(--accent2), #60a5fa); -webkit-background-clip:text; -webkit-text-fill-color:transparent; background-clip:text; }
+    .hero-sub { font-size: 1rem; color: var(--muted); font-weight: 300; line-height: 1.8; }
+
+    /* CARD */
+    .card {
+      background: var(--surface); border: 1px solid var(--border); border-radius: 18px;
+      padding: 2.25rem; position: relative; overflow: hidden;
+      animation: up 0.6s 0.1s ease both;
+    }
+    .card::before {
+      content:''; position:absolute; top:0; left:0; right:0; height:2px;
+      background: linear-gradient(90deg, transparent, var(--accent), #06b6d4, transparent);
+    }
+
+    /* DROP ZONE */
+    #drop-zone {
+      border: 2px dashed var(--border); border-radius: 12px;
+      padding: 2.75rem 2rem; text-align: center; cursor: pointer;
+      transition: all 0.3s; background: var(--surface2);
+    }
+    #drop-zone:hover, #drop-zone.over {
+      border-color: var(--accent); background: rgba(62,207,142,0.04);
+      box-shadow: 0 0 25px rgba(62,207,142,0.08);
+    }
+    #drop-zone.over .di { transform: scale(1.15) translateY(-4px); }
+    .di { font-size: 2.75rem; display: block; margin-bottom: 0.65rem; transition: transform 0.3s; }
+    .dt { font-size: 1.05rem; font-weight: 700; color: var(--white); margin-bottom: 0.3rem; }
+    .ds { font-size: 0.82rem; color: var(--muted); }
+    .btn-browse {
+      display: inline-block; margin-top: 1.1rem; padding: 0.6rem 1.6rem;
+      background: linear-gradient(135deg, var(--accent), #06b6d4);
+      color: #0a0f1e; border: none; border-radius: 8px;
+      font-family: 'Tajawal', sans-serif; font-size: 0.88rem; font-weight: 700;
+      cursor: pointer; transition: all 0.2s;
+      box-shadow: 0 4px 15px rgba(62,207,142,0.25);
+    }
+    .btn-browse:hover { transform: translateY(-1px); box-shadow: 0 6px 20px rgba(62,207,142,0.35); }
+    #fi { display: none; }
+
+    /* FILE PREVIEW */
+    .fp {
+      display: none; align-items: center; gap: 1rem;
+      background: var(--surface2); border: 1px solid var(--border); border-radius: 10px;
+      padding: 0.9rem 1.1rem; margin-top: 1.1rem;
+    }
+    .fp.show { display: flex; animation: up 0.3s ease; }
+    .fp-ic {
+      width: 42px; height: 42px; border-radius: 9px; flex-shrink: 0;
+      background: linear-gradient(135deg, rgba(239,68,68,0.25), rgba(249,115,22,0.25));
+      border: 1px solid rgba(239,68,68,0.2);
+      display: flex; align-items: center; justify-content: center; font-size: 1.1rem;
+    }
+    .fp-inf { flex: 1; min-width: 0; }
+    .fp-nm { font-weight: 700; font-size: 0.88rem; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .fp-sz { font-family: 'JetBrains Mono', monospace; font-size: 0.68rem; color: var(--muted); margin-top: 0.15rem; }
+    .btn-rm { background: none; border: none; color: var(--muted); cursor: pointer; font-size: 1rem; transition: color 0.2s; flex-shrink: 0; }
+    .btn-rm:hover { color: var(--danger); }
+
+    /* PROGRESS */
+    .prog { display: none; margin-top: 1.1rem; }
+    .prog.show { display: block; }
+    .prog-hd { display: flex; justify-content: space-between; margin-bottom: 0.45rem; }
+    .prog-lbl { font-size: 0.8rem; color: var(--muted); }
+    .prog-pct { font-family: 'JetBrains Mono', monospace; font-size: 0.8rem; color: var(--accent); }
+    .prog-tr { height: 5px; background: var(--border); border-radius: 999px; overflow: hidden; }
+    .prog-fl {
+      height: 100%; border-radius: 999px; width: 0%;
+      background: linear-gradient(90deg, var(--accent), #06b6d4);
+      transition: width 0.25s ease; position: relative;
+    }
+    .prog-fl::after {
+      content:''; position:absolute; inset:0;
+      background: linear-gradient(90deg,transparent 0%,rgba(255,255,255,0.3) 50%,transparent 100%);
+      animation: sh 1.5s infinite;
+    }
+    @keyframes sh { from{transform:translateX(-100%)} to{transform:translateX(200%)} }
+
+    /* ERROR */
+    .err {
+      display: none; margin-top: 1rem; padding: 0.85rem 1rem;
+      background: rgba(239,68,68,0.07); border: 1px solid rgba(239,68,68,0.2);
+      border-radius: 10px; font-size: 0.82rem; color: #fca5a5; line-height: 1.7;
+      white-space: pre-line;
+    }
+    .err.show { display: block; }
+
+    /* UPLOAD BUTTON */
+    .btn-up {
+      width: 100%; margin-top: 1.4rem; padding: 0.95rem;
+      background: linear-gradient(135deg, var(--accent), #06b6d4);
+      color: #0a0f1e; border: none; border-radius: 11px;
+      font-family: 'Tajawal', sans-serif; font-size: 1rem; font-weight: 800;
+      cursor: pointer; transition: all 0.25s;
+      display: flex; align-items: center; justify-content: center; gap: 0.5rem;
+      box-shadow: 0 4px 20px rgba(62,207,142,0.25);
+    }
+    .btn-up:hover:not(:disabled) { transform: translateY(-2px); box-shadow: 0 8px 28px rgba(62,207,142,0.35); }
+    .btn-up:disabled { opacity: 0.35; cursor: not-allowed; transform: none; }
+
+    /* RESULT */
+    #result { display: none; margin-top: 1.75rem; animation: up 0.5s ease; }
+    #result.show { display: block; }
+    .res-card {
+      background: var(--surface); border: 1px solid rgba(62,207,142,0.25);
+      border-radius: 18px; padding: 1.75rem; position: relative; overflow: hidden;
+    }
+    .res-card::before {
+      content:''; position:absolute; top:0; left:0; right:0; height:2px;
+      background: linear-gradient(90deg, transparent, var(--accent), transparent);
+    }
+    .res-hd { display: flex; align-items: center; gap: 0.75rem; margin-bottom: 1.25rem; }
+    .res-ck {
+      width: 34px; height: 34px; border-radius: 50%; flex-shrink: 0;
+      background: rgba(62,207,142,0.12); border: 1px solid rgba(62,207,142,0.3);
+      display: flex; align-items: center; justify-content: center; font-size: 0.95rem;
+    }
+    .res-ttl { font-size: 1rem; font-weight: 700; color: var(--white); }
+    .res-sub { font-size: 0.78rem; color: var(--muted); margin-top: 0.1rem; }
+    .link-box {
+      display: flex; overflow: hidden;
+      background: var(--surface2); border: 1px solid var(--border); border-radius: 9px;
+    }
+    #share-link {
+      flex: 1; padding: 0.8rem 1rem; background: transparent; border: none; outline: none;
+      font-family: 'JetBrains Mono', monospace; font-size: 0.72rem; color: var(--accent);
+      direction: ltr; text-align: left; white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+      cursor: pointer; user-select: all; -webkit-user-select: all;
+    }
+    .btn-copy {
+      padding: 0.8rem 1.1rem; background: var(--accent); color: #0a0f1e;
+      border: none; cursor: pointer; font-family: 'Tajawal', sans-serif;
+      font-size: 0.85rem; font-weight: 800; white-space: nowrap; flex-shrink: 0;
+      transition: background 0.2s;
+    }
+    .btn-copy:hover { background: var(--accent2); }
+    .btn-copy.ok { background: var(--success); color: white; }
+    .res-acts { display: flex; gap: 0.65rem; margin-top: 1.1rem; flex-wrap: wrap; }
+    .btn-act {
+      flex: 1; min-width: 110px; padding: 0.65rem 0.9rem;
+      background: var(--surface2); border: 1px solid var(--border); border-radius: 9px;
+      color: var(--text); font-family: 'Tajawal', sans-serif; font-size: 0.85rem; font-weight: 600;
+      cursor: pointer; display: flex; align-items: center; justify-content: center; gap: 0.4rem;
+      transition: all 0.2s; text-decoration: none;
+    }
+    .btn-act:hover { background: rgba(62,207,142,0.08); border-color: var(--accent); color: var(--accent); }
+
+    /* MY FILES */
+    #hist { display: none; margin-top: 2.75rem; animation: up 0.5s ease; }
+    #hist.show { display: block; }
+    .sec-hd { display: flex; align-items: center; justify-content: space-between; margin-bottom: 1.1rem; }
+    .sec-ttl { font-size: 0.95rem; font-weight: 700; color: var(--white); display: flex; align-items: center; gap: 0.5rem; }
+    .badge {
+      background: rgba(62,207,142,0.12); border: 1px solid rgba(62,207,142,0.25);
+      color: var(--accent); font-family: 'JetBrains Mono', monospace;
+      font-size: 0.62rem; padding: 0.15rem 0.5rem; border-radius: 999px;
+    }
+    .btn-clr {
+      background: none; border: 1px solid var(--border); border-radius: 6px;
+      color: var(--muted); font-family: 'Tajawal', sans-serif; font-size: 0.75rem;
+      padding: 0.28rem 0.7rem; cursor: pointer; transition: all 0.2s;
+    }
+    .btn-clr:hover { color: var(--danger); border-color: var(--danger); }
+    .flist { display: flex; flex-direction: column; gap: 0.55rem; }
+    .frow {
+      background: var(--surface); border: 1px solid var(--border); border-radius: 11px;
+      padding: 0.85rem 1rem; display: flex; align-items: center; gap: 0.85rem;
+      transition: border-color 0.2s;
+    }
+    .frow:hover { border-color: rgba(62,207,142,0.25); }
+    .fic {
+      width: 36px; height: 36px; border-radius: 8px; flex-shrink: 0;
+      background: rgba(239,68,68,0.12); border: 1px solid rgba(239,68,68,0.15);
+      display: flex; align-items: center; justify-content: center; font-size: 0.95rem;
+    }
+    .finf { flex: 1; min-width: 0; }
+    .fnm { font-size: 0.85rem; font-weight: 600; color: var(--white); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .fmeta { font-family: 'JetBrains Mono', monospace; font-size: 0.63rem; color: var(--muted); margin-top: 0.12rem; }
+    .facts { display: flex; gap: 0.35rem; flex-shrink: 0; flex-wrap: wrap; }
+    .bsm {
+      padding: 0.3rem 0.6rem; background: var(--surface2); border: 1px solid var(--border);
+      border-radius: 6px; color: var(--muted); font-family: 'Tajawal', sans-serif;
+      font-size: 0.75rem; cursor: pointer; transition: all 0.18s; white-space: nowrap;
+      text-decoration: none; display: inline-flex; align-items: center;
+    }
+    .bsm:hover { background: rgba(62,207,142,0.08); border-color: var(--accent); color: var(--accent); }
+    .bsm.del:hover { background: rgba(239,68,68,0.08); border-color: var(--danger); color: var(--danger); }
+
+    /* VIEWER */
+    #viewer { display: none; position: fixed; inset: 0; background: rgba(0,0,0,0.93); z-index: 1000; flex-direction: column; }
+    #viewer.show { display: flex; }
+    .vbar {
+      background: var(--surface); border-bottom: 1px solid var(--border);
+      padding: 0.8rem 1.25rem; display: flex; align-items: center; justify-content: space-between; gap: 1rem; flex-shrink: 0;
+    }
+    .vnm { font-size: 0.88rem; font-weight: 600; color: var(--white); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .vbtns { display: flex; gap: 0.45rem; flex-shrink: 0; }
+    .bvw {
+      padding: 0.45rem 0.9rem; background: var(--surface2); border: 1px solid var(--border);
+      border-radius: 7px; color: var(--text); cursor: pointer;
+      font-family: 'Tajawal', sans-serif; font-size: 0.8rem; transition: all 0.2s;
+      display: flex; align-items: center; gap: 0.35rem; text-decoration: none;
+    }
+    .bvw:hover { background: rgba(62,207,142,0.1); border-color: var(--accent); color: var(--accent); }
+    .bvw.x { background: rgba(239,68,68,0.1); border-color: rgba(239,68,68,0.25); color: #fca5a5; }
+    .bvw.x:hover { background: rgba(239,68,68,0.18); }
+    #vframe { flex: 1; width: 100%; border: none; }
+
+    /* TOAST */
+    #toast {
+      position: fixed; bottom: 2rem; left: 50%;
+      transform: translateX(-50%) translateY(80px);
+      background: var(--surface); border: 1px solid var(--border); color: var(--text);
+      padding: 0.7rem 1.4rem; border-radius: 10px;
+      font-size: 0.85rem; font-weight: 500; z-index: 9999;
+      transition: transform 0.35s cubic-bezier(0.34,1.56,0.64,1);
+      white-space: nowrap; box-shadow: 0 8px 32px rgba(0,0,0,0.5);
+      border-right: 3px solid var(--accent);
+    }
+    #toast.show { transform: translateX(-50%) translateY(0); }
+    #toast.err { border-right-color: var(--danger); }
+    #toast.ok { border-right-color: var(--success); }
+
+    footer { position:relative; z-index:1; text-align:center; padding:2rem; border-top:1px solid var(--border); margin-top:4rem; }
+    .ftxt { font-family:'JetBrains Mono',monospace; font-size:0.62rem; color:var(--muted); }
+
+    /* ── SHARE VIEW PAGE ── */
+    #share-view {
+      display: none; position: fixed; inset: 0; z-index: 2000;
+      background: var(--bg); flex-direction: column;
+    }
+    #share-view.show { display: flex; }
+    .sv-header {
+      background: rgba(10,15,30,0.95); border-bottom: 1px solid var(--border);
+      padding: 0.85rem 1.5rem;
+      display: flex; align-items: center; justify-content: space-between; gap: 1rem;
+      flex-shrink: 0; backdrop-filter: blur(12px);
+    }
+    .sv-logo { display: flex; align-items: center; gap: 0.6rem; }
+    .sv-logo-mark {
+      width: 32px; height: 32px; border-radius: 8px;
+      background: linear-gradient(135deg, var(--accent), #06b6d4);
+      display: flex; align-items: center; justify-content: center; font-size: 0.95rem;
+      box-shadow: 0 0 14px rgba(62,207,142,0.3);
+    }
+    .sv-logo-name {
+      font-size: 1.05rem; font-weight: 800;
+      background: linear-gradient(135deg, var(--accent), var(--accent2));
+      -webkit-background-clip: text; -webkit-text-fill-color: transparent; background-clip: text;
+    }
+    .sv-title {
+      flex: 1; text-align: center;
+      font-size: 0.85rem; font-weight: 600; color: var(--white);
+      white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+    }
+    .sv-actions { display: flex; gap: 0.45rem; flex-shrink: 0; }
+    .sv-btn {
+      padding: 0.5rem 1rem; border-radius: 8px;
+      font-family: 'Tajawal', sans-serif; font-size: 0.82rem; font-weight: 700;
+      cursor: pointer; display: flex; align-items: center; gap: 0.4rem;
+      transition: all 0.2s; border: 1px solid var(--border); text-decoration: none;
+      white-space: nowrap;
+    }
+    .sv-btn.primary {
+      background: linear-gradient(135deg, var(--accent), #06b6d4);
+      color: #0a0f1e; border-color: transparent;
+      box-shadow: 0 4px 14px rgba(62,207,142,0.25);
+    }
+    .sv-btn.primary:hover { transform: translateY(-1px); box-shadow: 0 6px 20px rgba(62,207,142,0.35); }
+    .sv-btn.secondary { background: var(--surface2); color: var(--text); }
+    .sv-btn.secondary:hover { border-color: var(--accent); color: var(--accent); background: rgba(62,207,142,0.07); }
+    .sv-btn.copy-btn { background: var(--surface2); color: var(--text); }
+    .sv-btn.copy-btn.ok { background: var(--success); border-color: var(--success); color: white; }
+    #sv-frame { flex: 1; width: 100%; border: none; background: #1a1a2e; }
+    .sv-info-bar {
+      background: rgba(62,207,142,0.05); border-top: 1px solid rgba(62,207,142,0.1);
+      padding: 0.5rem 1.5rem;
+      display: flex; align-items: center; justify-content: center; gap: 0.5rem;
+      font-family: 'JetBrains Mono', monospace; font-size: 0.65rem; color: var(--muted);
+      flex-shrink: 0;
+    }
+
+    @media(max-width:580px){
+      .sv-header { padding: 0.75rem 0.85rem; gap: 0.5rem; }
+      .sv-title { display: none; }
+      .sv-btn { padding: 0.45rem 0.7rem; font-size: 0.75rem; }
+      .sv-logo-name { font-size: 0.9rem; }
+      .sv-info-bar { display: none; }
+    }
+
+    @media(max-width:580px){
+      header{padding:1rem 1rem;}
+      main{padding:2rem 1rem;}
+      .res-acts{flex-direction:column;}
+      .facts{flex-wrap:wrap;}
+    }
+  </style>
+</head>
+<body>
+
+<header>
+  <div class="logo">
+    <div class="logo-mark">📄</div>
+    <div class="logo-name">مِلَفشير</div>
+  </div>
+  <div class="status-pill">
+    <div class="dot" id="sdot"></div>
+    <span id="stxt">جاري الاتصال...</span>
+  </div>
+</header>
+
+<main>
+  <div class="hero">
+    <div class="hero-badge">⚡ Supabase Storage · روابط حقيقية عالمية</div>
+    <h1>ارفع PDF واحصل على<br/><span class="g">رابط فوري يعمل للجميع</span></h1>
+    <p class="hero-sub">شارك ملفاتك مع أي شخص في العالم — بدون تسجيل، بدون تعقيد.</p>
+  </div>
+
+  <div class="card">
+    <div id="drop-zone" onclick="document.getElementById('fi').click()">
+      <span class="di">☁️</span>
+      <div class="dt">اسحب ملف PDF هنا</div>
+      <div class="ds">أو انقر لاختيار ملف · الحد الأقصى 50 ميغابايت</div>
+      <button class="btn-browse" type="button">اختر ملفاً</button>
+    </div>
+    <input type="file" id="fi" accept=".pdf,application/pdf" />
+
+    <div class="fp" id="fp">
+      <div class="fp-ic">📄</div>
+      <div class="fp-inf">
+        <div class="fp-nm" id="fpnm">—</div>
+        <div class="fp-sz" id="fpsz">—</div>
+      </div>
+      <button class="btn-rm" id="btrm">✕</button>
+    </div>
+
+    <div class="prog" id="prog">
+      <div class="prog-hd">
+        <span class="prog-lbl" id="plbl">جاري الرفع...</span>
+        <span class="prog-pct" id="ppct">0%</span>
+      </div>
+      <div class="prog-tr"><div class="prog-fl" id="pfl"></div></div>
+    </div>
+
+    <div class="err" id="errdiv"></div>
+
+    <button class="btn-up" id="btup" disabled>☁️ ارفع وأنشئ الرابط</button>
+  </div>
+
+  <!-- RESULT -->
+  <div id="result">
+    <div class="res-card">
+      <div class="res-hd">
+        <div class="res-ck">✅</div>
+        <div>
+          <div class="res-ttl">تم الرفع! الرابط جاهز للمشاركة</div>
+          <div class="res-sub">يعمل على أي جهاز وأي متصفح في العالم 🌍</div>
+        </div>
+      </div>
+      <div class="link-box">
+        <input type="text" id="share-link" readonly />
+        <button class="btn-copy" id="btcopy" onclick="copyLink()">نسخ</button>
+      </div>
+      <div class="res-acts">
+        <button class="btn-act" onclick="viewCur()">👁 عرض</button>
+        <a class="btn-act" id="btdl" href="#" target="_blank">⬇ تحميل</a>
+        <button class="btn-act" onclick="printCur()">🖨 طباعة</button>
+        <button class="btn-act" onclick="shareCur()">↗ مشاركة</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- HISTORY -->
+  <div id="hist">
+    <div class="sec-hd">
+      <div class="sec-ttl">📁 ملفاتي المرفوعة <span class="badge" id="hbadge">0</span></div>
+      <button class="btn-clr" onclick="clearHist()">مسح السجل</button>
+    </div>
+    <div class="flist" id="flist"></div>
+  </div>
+</main>
+
+<footer><div class="ftxt">مِلَفشير · Supabase Storage · الملفات محفوظة على السحابة بأمان</div></footer>
+
+<!-- VIEWER -->
+<div id="viewer">
+  <div class="vbar">
+    <div class="vnm" id="vnm">—</div>
+    <div class="vbtns">
+      <a class="bvw" id="vdl" href="#" target="_blank">⬇ تحميل</a>
+      <button class="bvw" onclick="printViewer()">🖨 طباعة</button>
+      <button class="bvw x" onclick="closeViewer()">✕ إغلاق</button>
+    </div>
+  </div>
+  <iframe id="vframe" title="PDF Viewer"></iframe>
+</div>
+
+<div id="toast"></div>
+
+<!-- ── SHARE VIEW (for recipients) ── -->
+<div id="share-view">
+  <div class="sv-header">
+    <div class="sv-logo">
+      <div class="sv-logo-mark">📄</div>
+      <div class="sv-logo-name">مِلَفشير</div>
+    </div>
+    <div class="sv-title" id="sv-title">ملف PDF</div>
+    <div class="sv-actions">
+      <button class="sv-btn copy-btn" id="sv-copy" onclick="svCopyLink()">🔗 نسخ الرابط</button>
+      <button class="sv-btn secondary" onclick="svPrint()">🖨️ طباعة</button>
+      <a class="sv-btn primary" id="sv-dl" href="#" target="_blank">⬇️ تحميل</a>
+    </div>
+  </div>
+  <iframe id="sv-frame" title="PDF Viewer" allowfullscreen></iframe>
+  <div class="sv-info-bar">
+    <span>🌍 مِلَفشير · شارك أي PDF مع العالم بلحظة</span>
+  </div>
+</div>
+
+<script>
+  // ── CONFIG ──
+  const SB_URL  = 'https://xwjcygpqbbflandemjrf.supabase.co';
+  const SB_KEY  = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6Inh3amN5Z3BxYmJmbGFuZGVtanJmIiwicm9sZSI6InNlcnZpY2Vfcm9sZSIsImlhdCI6MTc3NDE2MzA1OSwiZXhwIjoyMDg5NzM5MDU5fQ.cLy71O2waGzOUCxxVlq4ftWURL5a2V9m8WJjFcvnwwg';
+  const BUCKET  = 'pdfs';
+
+  // ── STATE ──
+  let selFile = null, curURL = null, curName = null;
+
+  // ── STATUS ──
+  async function checkStatus() {
+    try {
+      const r = await fetch(`${SB_URL}/storage/v1/bucket`, {
+        headers: { 'Authorization': `Bearer ${SB_KEY}`, 'apikey': SB_KEY }
+      });
+      if (r.ok || r.status === 200 || r.status === 400) {
+        document.getElementById('sdot').classList.add('on');
+        document.getElementById('stxt').textContent = 'Supabase متصل';
+        await ensureBucket();
+      } else {
+        setErr('⚠️ تعذر الاتصال بـ Supabase');
+      }
+    } catch(e) {
+      document.getElementById('stxt').textContent = 'خطأ في الاتصال';
+    }
+  }
+
+  async function ensureBucket() {
+    // Try to create bucket (ok if already exists)
+    await fetch(`${SB_URL}/storage/v1/bucket`, {
+      method: 'POST',
+      headers: { 'Authorization': `Bearer ${SB_KEY}`, 'apikey': SB_KEY, 'Content-Type': 'application/json' },
+      body: JSON.stringify({ id: BUCKET, name: BUCKET, public: true, file_size_limit: 52428800 })
+    });
+  }
+
+  // ── DRAG & DROP ──
+  const dz = document.getElementById('drop-zone');
+  dz.addEventListener('dragover', e => { e.preventDefault(); dz.classList.add('over'); });
+  dz.addEventListener('dragleave', () => dz.classList.remove('over'));
+  dz.addEventListener('drop', e => { e.preventDefault(); dz.classList.remove('over'); handleFile(e.dataTransfer.files[0]); });
+  document.getElementById('fi').addEventListener('change', e => handleFile(e.target.files[0]));
+  document.getElementById('btrm').addEventListener('click', e => { e.stopPropagation(); clearSel(); });
+
+  function handleFile(f) {
+    if (!f) return;
+    if (f.type !== 'application/pdf' && !f.name.toLowerCase().endsWith('.pdf')) { toast('⚠️ ملفات PDF فقط', 'err'); return; }
+    if (f.size > 50 * 1024 * 1024) { toast('⚠️ الحد الأقصى 50 ميغابايت', 'err'); return; }
+    selFile = f;
+    document.getElementById('fpnm').textContent = f.name;
+    document.getElementById('fpsz').textContent = fmt(f.size);
+    document.getElementById('fp').classList.add('show');
+    document.getElementById('btup').disabled = false;
+    hideErr();
+  }
+
+  function clearSel() {
+    selFile = null;
+    document.getElementById('fi').value = '';
+    document.getElementById('fp').classList.remove('show');
+    document.getElementById('btup').disabled = true;
+  }
+
+  // ── UPLOAD ──
+  document.getElementById('btup').addEventListener('click', doUpload);
+
+  async function doUpload() {
+    if (!selFile) return;
+    document.getElementById('btup').disabled = true;
+    hideErr();
+
+    const uid = Date.now() + '_' + Math.random().toString(36).substr(2,7);
+    const ext = selFile.name.split('.').pop().toLowerCase() || 'pdf';
+    const path = `${uid}.${ext}`;
+
+    showProg('جاري قراءة الملف...');
+    setProg(5);
+
+    try {
+      // ── Step 1: Read file into ArrayBuffer (fixes Android content:// URI)
+      const fileBuffer = await new Promise((resolve, reject) => {
+        const reader = new FileReader();
+        reader.onload  = e => resolve(e.target.result);
+        reader.onerror = () => reject(new Error('تعذّر قراءة الملف'));
+        reader.readAsArrayBuffer(selFile);
+      });
+      setProg(20);
+      document.getElementById('plbl').textContent = 'جاري الرفع إلى Supabase...';
+
+      // ── Step 2: Upload buffer via XHR (works on all Android browsers)
+      const uploadURL = `${SB_URL}/storage/v1/object/${BUCKET}/${encodeURIComponent(path)}`;
+      await new Promise((resolve, reject) => {
+        const xhr = new XMLHttpRequest();
+        xhr.open('POST', uploadURL);
+        xhr.setRequestHeader('Authorization', `Bearer ${SB_KEY}`);
+        xhr.setRequestHeader('apikey', SB_KEY);
+        xhr.setRequestHeader('Content-Type', 'application/pdf');
+        xhr.setRequestHeader('x-upsert', 'true');
+
+        xhr.upload.onprogress = e => {
+          if (e.lengthComputable) {
+            const p = 20 + Math.round((e.loaded / e.total) * 75);
+            setProg(p);
+            if (p > 60) document.getElementById('plbl').textContent = 'جاري الحفظ...';
+          }
+        };
+
+        xhr.onload = () => {
+          if (xhr.status >= 200 && xhr.status < 300) {
+            setProg(100);
+            resolve();
+          } else {
+            let msg = `خطأ ${xhr.status}`;
+            try { const j = JSON.parse(xhr.responseText); msg = j.message || j.error || msg; } catch{}
+            reject(new Error(msg));
+          }
+        };
+        xhr.onerror = () => reject(new Error('فشل الاتصال بالشبكة'));
+        xhr.send(fileBuffer); // send buffer not selFile
+      });
+
+      // ── Step 3: Build public URL
+      const pubURL = `${SB_URL}/storage/v1/object/public/${BUCKET}/${encodeURIComponent(path)}`;
+      hideProg();
+
+      curURL = pubURL;
+      curName = selFile.name;
+
+      saveHist({ name: selFile.name, size: selFile.size, url: pubURL, date: new Date().toLocaleDateString('ar-SA') });
+      showResult(pubURL, selFile.name);
+      renderHist();
+      clearSel();
+      toast('✅ تم الرفع بنجاح!', 'ok');
+
+    } catch(e) {
+      hideProg();
+      document.getElementById('btup').disabled = false;
+      let msg = '❌ فشل الرفع: ' + e.message;
+      if (e.message.includes('Bucket not found') || e.message.includes('404')) {
+        msg = '❌ الـ Bucket غير موجود. سيتم إنشاؤه تلقائياً — حاول مرة أخرى.';
+        ensureBucket();
+      }
+      setErr(msg);
+      toast('❌ فشل الرفع', 'err');
+    }
+  }
+
+  // ── RESULT ──
+  function showResult(url, name) {
+    // Build shareable link with ?file=...&name=...
+    const shareURL = buildShareURL(url, name);
+    document.getElementById('share-link').value = shareURL;
+    document.getElementById('btdl').href = url;
+    document.getElementById('btdl').setAttribute('download', name);
+    document.getElementById('result').classList.add('show');
+    document.getElementById('result').scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+  }
+
+  function buildShareURL(fileURL, name) {
+    const base = window.location.href.split('?')[0];
+    return base + '?file=' + encodeURIComponent(fileURL) + '&name=' + encodeURIComponent(name || 'ملف.pdf');
+  }
+
+  function copyToClipboard(text, btnEl, successLabel) {
+    const doSuccess = () => {
+      if (btnEl) {
+        const orig = btnEl.textContent;
+        btnEl.textContent = successLabel || '✓ تم';
+        btnEl.classList.add('ok');
+        setTimeout(() => { btnEl.textContent = orig; btnEl.classList.remove('ok'); }, 2500);
+      }
+      toast('✅ تم نسخ الرابط!', 'ok');
+    };
+
+    // Method 1: Modern clipboard API
+    if (navigator.clipboard && navigator.clipboard.writeText) {
+      navigator.clipboard.writeText(text).then(doSuccess).catch(() => fallbackCopy(text, doSuccess));
+    } else {
+      fallbackCopy(text, doSuccess);
+    }
+  }
+
+  function fallbackCopy(text, onSuccess) {
+    // Method 2: execCommand fallback (works on Android WebView & older browsers)
+    try {
+      const inp = document.getElementById('share-link');
+      if (inp) {
+        inp.select();
+        inp.setSelectionRange(0, 99999); // Mobile
+        document.execCommand('copy');
+        if (onSuccess) onSuccess();
+        return;
+      }
+    } catch(e) {}
+
+    // Method 3: create temp textarea
+    try {
+      const ta = document.createElement('textarea');
+      ta.value = text;
+      ta.style.cssText = 'position:fixed;top:0;left:0;opacity:0;pointer-events:none;';
+      document.body.appendChild(ta);
+      ta.focus();
+      ta.select();
+      ta.setSelectionRange(0, 99999);
+      document.execCommand('copy');
+      document.body.removeChild(ta);
+      if (onSuccess) onSuccess();
+    } catch(e) {
+      toast('⚠️ انسخ الرابط يدوياً من الحقل', 'err');
+    }
+  }
+
+  function copyLink() {
+    const url = document.getElementById('share-link').value;
+    if (!url) return;
+    copyToClipboard(url, document.getElementById('btcopy'), '✓ تم');
+  }
+
+  function shareCur() {
+    if (!curURL) return;
+    if (navigator.share) navigator.share({ title: curName, url: curURL });
+    else copyLink();
+  }
+  function viewCur() { if (curURL) openViewer(curURL, curName); }
+  function printCur() { if (curURL) printURL(curURL); }
+
+  // ── VIEWER ──
+  function openViewer(url, name) {
+    document.getElementById('vnm').textContent = name || 'ملف PDF';
+    document.getElementById('vdl').href = url;
+    document.getElementById('vdl').setAttribute('download', name || 'file.pdf');
+    // Use Google Docs viewer for reliable cross-origin PDF viewing
+    const gv = `https://docs.google.com/viewer?url=${encodeURIComponent(url)}&embedded=true`;
+    document.getElementById('vframe').src = gv;
+    document.getElementById('viewer').classList.add('show');
+    document.getElementById('viewer').dataset.url = url;
+  }
+
+  function closeViewer() {
+    document.getElementById('viewer').classList.remove('show');
+    document.getElementById('vframe').src = 'about:blank';
+  }
+
+  function printViewer() { printURL(document.getElementById('viewer').dataset.url); }
+
+  function printURL(url) {
+    const w = window.open(url, '_blank');
+    if (w) { w.addEventListener('load', () => { try { w.print(); } catch{} }); }
+    else toast('⚠️ اسمح بالنوافذ المنبثقة للطباعة', 'err');
+  }
+
+  // ── HISTORY ──
+  function saveHist(e) {
+    const l = getHist(); l.unshift(e);
+    localStorage.setItem('pdfshare_sb', JSON.stringify(l.slice(0, 30)));
+  }
+  function getHist() { try { return JSON.parse(localStorage.getItem('pdfshare_sb') || '[]'); } catch { return []; } }
+
+  function renderHist() {
+    const list = getHist();
+    const sec = document.getElementById('hist');
+    const fl = document.getElementById('flist');
+    document.getElementById('hbadge').textContent = list.length;
+    if (!list.length) { sec.classList.remove('show'); return; }
+    sec.classList.add('show');
+    fl.innerHTML = list.map((f,i) => `
+      <div class="frow">
+        <div class="fic">📄</div>
+        <div class="finf">
+          <div class="fnm" title="${x(f.name)}">${x(f.name)}</div>
+          <div class="fmeta">${fmt(f.size)} · ${f.date}</div>
+        </div>
+        <div class="facts">
+          <button class="bsm" onclick='openViewer(${JSON.stringify(f.url)},${JSON.stringify(f.name)})'>عرض</button>
+          <button class="bsm" onclick='copyURL(${JSON.stringify(f.url)})'>نسخ</button>
+          <a class="bsm" href="${x(f.url)}" target="_blank" download="${x(f.name)}">تحميل</a>
+          <button class="bsm del" onclick="delHist(${i})">حذف</button>
+        </div>
+      </div>`).join('');
+  }
+
+  function copyURL(url) { copyToClipboard(url, null, null); }
+  function delHist(i) { const l = getHist(); l.splice(i,1); localStorage.setItem('pdfshare_sb', JSON.stringify(l)); renderHist(); toast('🗑 تم الحذف من السجل'); }
+  function clearHist() { if (!confirm('مسح سجل الملفات؟')) return; localStorage.removeItem('pdfshare_sb'); renderHist(); }
+
+  // ── PROGRESS ──
+  function showProg(lbl) { document.getElementById('prog').classList.add('show'); document.getElementById('plbl').textContent = lbl; }
+  function hideProg() { document.getElementById('prog').classList.remove('show'); document.getElementById('pfl').style.width='0%'; }
+  function setProg(p) { document.getElementById('pfl').style.width = p+'%'; document.getElementById('ppct').textContent = p+'%'; }
+
+  // ── ERROR ──
+  function setErr(m) { const e = document.getElementById('errdiv'); e.textContent = m; e.classList.add('show'); }
+  function hideErr() { document.getElementById('errdiv').classList.remove('show'); }
+
+  // ── HELPERS ──
+  function fmt(b) { if(b<1024) return b+' B'; if(b<1048576) return (b/1024).toFixed(1)+' KB'; return (b/1048576).toFixed(2)+' MB'; }
+  function x(s) { return String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;'); }
+
+  let tt;
+  function toast(msg, type) {
+    const el = document.getElementById('toast');
+    el.textContent = msg; el.className = 'show' + (type ? ' '+type : '');
+    clearTimeout(tt); tt = setTimeout(() => el.classList.remove('show'), 3500);
+  }
+
+  // ── SHARE VIEW (for recipients) ──
+  function openShareView(fileURL, name) {
+    document.getElementById('sv-title').textContent = name || 'ملف PDF';
+    document.getElementById('sv-dl').href = fileURL;
+    document.getElementById('sv-dl').setAttribute('download', name || 'file.pdf');
+    document.getElementById('sv-dl').dataset.url = fileURL;
+    const gv = `https://docs.google.com/viewer?url=${encodeURIComponent(fileURL)}&embedded=true`;
+    document.getElementById('sv-frame').src = gv;
+    document.getElementById('share-view').dataset.url = fileURL;
+    document.getElementById('share-view').dataset.name = name || 'ملف PDF';
+    document.getElementById('share-view').classList.add('show');
+  }
+
+  function svCopyLink() {
+    const url = window.location.href;
+    copyToClipboard(url, document.getElementById('sv-copy'), '✓ تم النسخ!');
+  }
+
+  function svPrint() {
+    const url = document.getElementById('share-view').dataset.url;
+    if (!url) return;
+    const w = window.open(url, '_blank');
+    if (w) { w.addEventListener('load', () => { try { w.print(); } catch{} }); }
+    else toast('⚠️ اسمح بالنوافذ المنبثقة للطباعة', 'err');
+  }
+
+  // ── INIT ──
+  (function checkURLParams() {
+    const params = new URLSearchParams(window.location.search);
+    const fileURL = params.get('file');
+    const name = params.get('name');
+    if (fileURL) {
+      openShareView(decodeURIComponent(fileURL), name ? decodeURIComponent(name) : 'ملف PDF');
+    }
+  })();
+
+  checkStatus();
+  renderHist();
+</script>
+</body>
+</html>
